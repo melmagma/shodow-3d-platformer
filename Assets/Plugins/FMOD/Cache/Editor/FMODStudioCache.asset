@@ -15,7 +15,7 @@ MonoBehaviour:
   Path: FMOD/Desktop/Master.bank
   Name: Master
   StudioPath: bank:/Master
-  lastModified: 639299208303486693
+  lastModified: 639317686807969029
   FileSizes: []
   Exists: 1
 --- !u!114 &-5908379813952258935
@@ -33,10 +33,10 @@ MonoBehaviour:
   Path: FMOD/Desktop/Master.strings.bank
   Name: Master.strings
   StudioPath: bank:/Master.strings
-  lastModified: 639299208303511889
+  lastModified: 639317686807979086
   FileSizes:
   - Name: 
-    Value: 1304
+    Value: 1354
   Exists: 1
 --- !u!114 &-5253185456018893218
 MonoBehaviour:
@@ -92,6 +92,34 @@ MonoBehaviour:
   MinDistance: 0
   MaxDistance: 0
   Length: 0
+--- !u!114 &-3631513381986106990
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fecb8ef7f94ca804a8ab72049b86782e, type: 3}
+  m_Name: parameter:/Player Walk/Surfaces
+  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorParamRef
+  Name: Surfaces
+  StudioPath: 
+  Min: 0
+  Max: 3
+  Default: 0
+  ID:
+    data1: 3241683683
+    data2: 606532884
+  Type: 2
+  IsGlobal: 0
+  Labels:
+  - Concrete
+  - Metal
+  - Wood
+  - MetalPlatform
+  Exists: 1
 --- !u!114 &-1974967739482063693
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -107,7 +135,7 @@ MonoBehaviour:
   Path: FMOD/Desktop/SFX.bank
   Name: SFX
   StudioPath: bank:/SFX
-  lastModified: 639299203906748157
+  lastModified: 639317686810145162
   FileSizes: []
   Exists: 1
 --- !u!114 &-1899624003111370879
@@ -196,7 +224,7 @@ MonoBehaviour:
   StringsBanks:
   - {fileID: -5908379813952258935}
   cacheVersion: 131861
-  cacheTime: 639299208303511889
+  cacheTime: 639317686810145162
   SerializableEventsDict:
   - key: event:/Ambience Test
     index: 0
@@ -288,7 +316,8 @@ MonoBehaviour:
   IsStream: 0
   Is3D: 1
   IsOneShot: 0
-  Parameters: []
+  Parameters:
+  - {fileID: -3631513381986106990}
   MinDistance: 1
   MaxDistance: 20
   Length: 2000

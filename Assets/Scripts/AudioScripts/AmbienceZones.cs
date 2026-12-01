@@ -9,7 +9,7 @@ public class AmbienceZones : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        if(CompareTag("Player"))
+        if (other.CompareTag("Player"))
         {
             AudioManager.instance.SetAmbienceParameter(parameterName, parameterValue);
             Debug.Log("Ambience Parameter values have Changed");

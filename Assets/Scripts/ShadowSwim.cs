@@ -9,14 +9,13 @@ using UnityEngine.Serialization;
 ///
 /// Press the swim key while standing on a swimmable floor that's in shadow, or while pushing into a
 /// swimmable wall that's in shadow, to sink into it. You stay in until you JUMP OUT or press the swim key again.
-///  - FLOORS: you're hidden, faster and immune to light. The edge of the shadow acts like a wall,
-///    so you can't swim out into light, onto a normal floor, or off a ledge.
-///  - WALLS: push into a dark wall while swimming to climb it (W = up, S = down, A/D = sideways).
-///    Light acts like a solid edge. Climb down onto a dark floor to keep swimming there.
-///    Reaching the top vaults you over the lip: land in shadow and you keep swimming, anywhere else and you're out.
+///  - Once you're in, light doesn't matter: it never blocks you, never kicks you out, and can't hurt you.
+///  - FLOORS: you're hidden and faster. You can swim anywhere on swimmable floors, lit or not,
+///    but not onto a normal floor or off a ledge.
+///  - WALLS: push into a swimmable wall while swimming to climb it (W = up, S = down, A/D = sideways).
+///    Climb down onto a swimmable floor to keep swimming there.
+///    Reaching the top vaults you over the lip: land on a swimmable floor and you keep swimming, anywhere else and you're out.
 ///  - JUMP: tap space to jump out. Hold it past the charge time, then let go, for a boosted jump out.
-///  - Light never kicks you out. You can't swim from shadow into light, but if a light lands on you,
-///    you can still swim anywhere swimmable (so you're never stuck).
 ///
 /// Put this on the Player next to PlayerController. Needs LightSampler.cs.
 /// The player's own colliders and lights (like the 'vision' spotlight) never count, whatever layer the player is on.
@@ -105,8 +104,8 @@ public class ShadowSwim : MonoBehaviour
     public bool IsSubmerged { get; private set; } // Sunk into a shadow surface (floor or wall): hidden and immune to light.
     public bool IsCharging { get; private set; }
     public float ChargeProgress => IsCharging ? Mathf.Clamp01(chargeTimer / boostChargeTime) : 0f; // 0..1 while charging a boosted jump. Handy for UI or an FMOD parameter.
-    /// <summary>Light damage is skipped while this is true (Health checks it).</summary>
-    public bool IsLightImmune => IsSubmerged;
+    /// <summary>Light damage is skipped while this is true (Health checks it). Covers the hop over a wall top too.</summary>
+    public bool IsLightImmune => IsSwimming;
 
     private const int SolidMask = Physics.DefaultRaycastLayers; // Internal tuning
     private const float ProbeRadius = 0.2f; // raycasted sphere used to find a wall to stick to
@@ -153,7 +152,6 @@ public class ShadowSwim : MonoBehaviour
     private float reattachTimer;
     private float unswimmableTimer;
     private float lostTimer;
-    private bool onDark;            // the surface under us was in shadow last step
     private bool savedUseGravity;
     private bool vaulting;
     private float vaultTopY;
@@ -290,7 +288,7 @@ public class ShadowSwim : MonoBehaviour
         Vector3 dir = controller.CameraRelativeMove;
         if (dir.sqrMagnitude < 0.01f) dir = controller.CameraForward;   // not pushing anywhere: check where you're facing
 
-        if (reattachTimer <= 0f && FindDarkWallAhead(dir, out RaycastHit wall))
+        if (reattachTimer <= 0f && FindDarkWallAhead(dir, true, out RaycastHit wall))
         {
             onEnterSwim?.Invoke();
             Attach(wall);
@@ -345,8 +343,8 @@ public class ShadowSwim : MonoBehaviour
 
     private void FloorSwimStep(float dt)
     {
-        // Pushing into a dark wall: climb it
-        if (reattachTimer <= 0f && FindDarkWallAhead(controller.CameraRelativeMove, out RaycastHit wall))
+        // Pushing into a swimmable wall: climb it
+        if (reattachTimer <= 0f && FindDarkWallAhead(controller.CameraRelativeMove, false, out RaycastHit wall))
         {
             Attach(wall);
             return;
@@ -370,21 +368,20 @@ public class ShadowSwim : MonoBehaviour
             return;
         }
 
-        // Swim, but never from shadow into light, onto a normal floor, or off a ledge.
-        // If a light is on you right now, light doesn't block you (so you can always swim back out of it).
-        bool dark = swimmable && !IsLit(groundHit);
+        // Swim, but never onto a normal floor or off a ledge. Light doesn't block you.
         float speed = controller.Movement.moveSpeed * swimSpeedMultiplier * (IsCharging ? chargeMoveMultiplier : 1f);
         Vector3 v = rb.linearVelocity;
         Vector3 horizontal = new Vector3(v.x, 0f, v.z);
         horizontal = Vector3.MoveTowards(horizontal, controller.CameraRelativeMove * speed, swimAcceleration * dt);
 
         if (horizontal.sqrMagnitude > 0.0001f)
-            horizontal = KeepInsideShadow(horizontal, dt, dark);
+            horizontal = KeepInsideShadow(horizontal, dt, false);
 
         rb.linearVelocity = new Vector3(horizontal.x, v.y, horizontal.z);
     }
 
-    // Stops the move (or slides along the edge) if it would take you into light, onto a floor you can't swim in, or off a ledge
+    // Stops the move (or slides along the edge) if it would take you onto a floor you can't swim in, off a ledge,
+    // or into light when avoidLight is on
     private Vector3 KeepInsideShadow(Vector3 horizontal, float dt, bool avoidLight)
     {
         float reach = horizontal.magnitude * dt;
@@ -422,7 +419,7 @@ public class ShadowSwim : MonoBehaviour
 
     private void AirborneStep()
     {
-        if (reattachTimer <= 0f && FindDarkWallAhead(controller.CameraRelativeMove, out RaycastHit wall))
+        if (reattachTimer <= 0f && FindDarkWallAhead(controller.CameraRelativeMove, false, out RaycastHit wall))
         {
             Attach(wall);
             return;
@@ -430,7 +427,7 @@ public class ShadowSwim : MonoBehaviour
 
         if (!grounded || rb.linearVelocity.y > 0.1f) return;   // still in the air
 
-        if (IsDarkFloor(groundHit)) EnterFloor();
+        if (IsSwimFloor(groundHit, false)) EnterFloor();
         else ExitSwimState();
     }
 
@@ -502,8 +499,9 @@ public class ShadowSwim : MonoBehaviour
 
     // ------------------------------------------------------------------ attaching
 
-    // A dark swimmable wall within reach in 'dir' (which has to point into it)
-    private bool FindDarkWallAhead(Vector3 dir, out RaycastHit hit)
+    // A swimmable wall within reach in 'dir' (which has to point into it). needShadow: it also has to be dark
+    // (getting in with the swim key). Once you're already swimming, lit walls are fine.
+    private bool FindDarkWallAhead(Vector3 dir, bool needShadow, out RaycastHit hit)
     {
         hit = default;
         dir = Flatten(dir);
@@ -512,7 +510,7 @@ public class ShadowSwim : MonoBehaviour
         GetBody(out Vector3 center, out float radius, out _);
         return Cast(center, dir, radius + attachReach - ProbeRadius, SolidMask, out hit, ProbeRadius)
                && Vector3.Dot(dir, -hit.normal) >= MinPushDot
-               && IsDarkWall(hit);
+               && IsSwimWall(hit, needShadow);
     }
 
     private void Attach(RaycastHit hit)
@@ -525,7 +523,6 @@ public class ShadowSwim : MonoBehaviour
         lastMoveDir = Vector3.zero;
         unswimmableTimer = 0f;
         lostTimer = 0f;
-        onDark = true;
 
         savedUseGravity = rb.useGravity;
         rb.useGravity = false;
@@ -569,13 +566,10 @@ public class ShadowSwim : MonoBehaviour
                 return;
             }
 
-            // Follow the surface. Round a corner only onto a face you could move onto
-            // (from shadow: a dark one. From under a light: any swimmable one).
+            // Follow the surface. Round a corner onto any swimmable face, lit or not.
             bool swimmableWall = IsSwimmable(hit.collider) && IsClimbable(hit.normal);
-            bool dark = swimmableWall && !IsLit(hit);
-            if (Vector3.Dot(hit.normal, surfaceNormal) > SameFaceDot || (swimmableWall && (dark || !onDark)))
+            if (Vector3.Dot(hit.normal, surfaceNormal) > SameFaceDot || swimmableWall)
                 AdoptSurface(hit);
-            onDark = dark;
 
             // 2) Got pushed onto something you can't swim in at all -> out (nothing left to swim in)
             unswimmableTimer = swimmableWall ? 0f : unswimmableTimer + dt;
@@ -600,8 +594,8 @@ public class ShadowSwim : MonoBehaviour
         Vector2 input = controller.MoveInput;
         if (input.y < -0.1f && grounded)
         {
-            // Climbed down to the floor: keep swimming there if it's dark, otherwise that's as low as you go
-            if (IsDarkFloor(groundHit))
+            // Climbed down to the floor: keep swimming there if it's swimmable, otherwise that's as low as you go
+            if (IsSwimFloor(groundHit, false))
             {
                 DetachFromWall(reattachDelay);
                 EnterFloor();
@@ -620,15 +614,15 @@ public class ShadowSwim : MonoBehaviour
             // Inner corner: a wall you can swim on right ahead -> climb onto it
             if (Cast(center, lastMoveDir, radius + CornerProbe, SolidMask, out RaycastHit ahead)
                 && Vector3.Dot(ahead.normal, surfaceNormal) < SameFaceDot
-                && IsSwimWall(ahead, onDark))
+                && IsSwimWall(ahead, false))
             {
                 AdoptSurface(ahead);
                 GetSurfaceAxes(out right, out up);
                 wish = right * input.x + up * input.y;
             }
 
-            // Light (from shadow) and unswimmable surfaces act like a solid edge. Slide along it if you can.
-            if (IsBlockedAhead(wish, onDark)) wish = SlideAlongEdge(wish, right, onDark);
+            // Unswimmable surfaces act like a solid edge (light doesn't). Slide along it if you can.
+            if (IsBlockedAhead(wish, false)) wish = SlideAlongEdge(wish, right, false);
 
             if (IsCharging) wish *= chargeMoveMultiplier;
         }
@@ -786,7 +780,6 @@ public class ShadowSwim : MonoBehaviour
     // The light check runs last, so it's skipped when it isn't needed.
     private bool IsSwimWall(RaycastHit h, bool avoidLight) => IsSwimmable(h.collider) && IsClimbable(h.normal) && (!avoidLight || !IsLit(h));
     private bool IsSwimFloor(RaycastHit h, bool avoidLight) => IsSwimmable(h.collider) && IsFloor(h.normal) && (!avoidLight || !IsLit(h));
-    private bool IsDarkWall(RaycastHit h) => IsSwimWall(h, true);
     private bool IsDarkFloor(RaycastHit h) => IsSwimFloor(h, true);
 
     // Passing our own transform makes LightSampler skip the player's body and the player's own lights

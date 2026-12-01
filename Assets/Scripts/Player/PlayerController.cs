@@ -79,7 +79,11 @@ public class PlayerController : MonoBehaviour
 
         JumpHeld = kb.spaceKey.isPressed;
         if (kb.spaceKey.wasReleasedThisFrame) Jump.OnJumpReleased();
-        if (kb.spaceKey.wasPressedThisFrame && !jumpInputBlocked) Jump.OnJumpPressed();
+        if (kb.spaceKey.wasPressedThisFrame && !jumpInputBlocked) 
+        {
+            Jump.OnJumpPressed();
+            Debug.Log("Space was barred");
+        } ;
         if (kb.leftShiftKey.wasPressedThisFrame) Dash.OnDashPressed();
     }
 
@@ -93,9 +97,8 @@ public class PlayerController : MonoBehaviour
             return;
         }
 
-        IsGrounded = Physics.Raycast(transform.position, Vector3.down, groundCheckDistance);
+        IsGrounded = Physics.Raycast(transform.position, Vector3.down, out RaycastHit groundHit, groundCheckDistance);
 
-        // The order matters: dashing replaces walking and jumping for that step, gravity goes last
         Movement.BeginStep(IsGrounded);
         if (LightSlowdown != null) LightSlowdown.Step(Time.fixedDeltaTime);
 
@@ -104,13 +107,9 @@ public class PlayerController : MonoBehaviour
         Jump.Step(IsGrounded, !dashing);
 
         Movement.ApplyGravity(IsGrounded);
-        if (Footsteps != null) Footsteps.Step(IsGrounded);
+        if (Footsteps != null) Footsteps.Step(IsGrounded, IsGrounded ? groundHit.collider : null);
     }
 
-    // ------------------------------------------------------------------ called by ShadowSwim
-
-    // Hands control back and launches the body. Swim jumps fire when space is let go,
-    // so there's no release left to cut them short.
     public void SwimLaunch(Vector3 launchVelocity)
     {
         controlLocked = false;
