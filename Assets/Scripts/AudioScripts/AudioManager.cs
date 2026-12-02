@@ -5,31 +5,27 @@ using System.Collections.Generic;
 
 public class AudioManager : MonoBehaviour
 {
-    private List<EventInstance> eventInstances;
+    private readonly List<EventInstance> eventInstances = new List<EventInstance>();
 
-    [field : SerializeField] public static AudioManager instance { get; private set; }
+    public static AudioManager instance { get; private set; }
 
     private EventInstance ambienceEventInstance;
 
-    private void Start()
-    {
-        AudioManager.instance.InitializeAmbience(FMODEvents.instance.mezanineAmbience, transform);
-    }
-
     private void Awake()
     {
-        if (instance == null)
+        if (instance != null && instance != this)
         {
-
-            instance = this;
-
-            DontDestroyOnLoad(gameObject); //ensures that after scene load/etc, the audiomanager doesnt get destroyed
+            Destroy(gameObject); // the one from the first load is still alive, drop this copy
+            return;
         }
-        else if (instance != this)
-        {
-            Destroy(gameObject); //prevent copies of this game object
-        }
-        eventInstances = new List<EventInstance>();
+        instance = this;
+        DontDestroyOnLoad(gameObject); // survives scene reloads
+    }
+
+    private void Start()
+    {
+        if (instance != this) return; // duplicate that's about to be destroyed
+        InitializeAmbience(FMODEvents.instance.mezanineAmbience, transform);
     }
 
     public void PlayOneShot(EventReference sound, Vector3 worldpos)
@@ -43,7 +39,6 @@ public class AudioManager : MonoBehaviour
         eventInstances.Add(eventInstance);
         return eventInstance;
     }
-
 
     private void InitializeAmbience(EventReference ambienceEventReference, Transform followTarget)
     {

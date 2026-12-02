@@ -6,12 +6,13 @@ public class AudioManagerLoader : MonoBehaviour
 
     private void Awake()
     {
-        if (FindAnyObjectByType<AudioManager>() != null)
+        if (FindAnyObjectByType<AudioManager>() != null) return;
+
+        if (theAM == null)
         {
+            Debug.LogError("AudioManagerLoader: assign the AudioManager prefab to theAM", this);
             return;
         }
-
-        //AudioManager.instance = Instantiate(theAM);
-        DontDestroyOnLoad(AudioManager.instance.gameObject);
+        Instantiate(theAM); // AudioManager's own Awake sets instance + DontDestroyOnLoad
     }
 }
