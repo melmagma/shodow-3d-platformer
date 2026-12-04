@@ -3,7 +3,12 @@ guid: 417c938d596d4f24a8edb9c40126de7e
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: PushableBox1
+    second: {fileID: 2100000, guid: cc2824435e3817140bee19fa607cfb5d, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
