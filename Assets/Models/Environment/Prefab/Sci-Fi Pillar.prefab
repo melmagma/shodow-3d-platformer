@@ -64,10 +64,34 @@ PrefabInstance:
       propertyPath: m_ConstrainProportionsScale
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: -3776563649968853995, guid: 9683ab9ca22265b49b4c56609e45c384, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: c6d05986dacedcc40accec8a89cc07b6, type: 2}
     - target: {fileID: 919132149155446097, guid: 9683ab9ca22265b49b4c56609e45c384, type: 3}
       propertyPath: m_Name
-      value: Sci-Fi_Pillar
+      value: Sci-Fi Pillar
       objectReference: {fileID: 0}
+    - target: {fileID: 5137382635022594701, guid: 9683ab9ca22265b49b4c56609e45c384, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: c6d05986dacedcc40accec8a89cc07b6, type: 2}
+    - target: {fileID: 5987049994415869884, guid: 9683ab9ca22265b49b4c56609e45c384, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: c6d05986dacedcc40accec8a89cc07b6, type: 2}
+    - target: {fileID: 6425533210146559805, guid: 9683ab9ca22265b49b4c56609e45c384, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: c6d05986dacedcc40accec8a89cc07b6, type: 2}
+    - target: {fileID: 6982012618946562049, guid: 9683ab9ca22265b49b4c56609e45c384, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: c6d05986dacedcc40accec8a89cc07b6, type: 2}
+    - target: {fileID: 7880272019446283621, guid: 9683ab9ca22265b49b4c56609e45c384, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: c6d05986dacedcc40accec8a89cc07b6, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

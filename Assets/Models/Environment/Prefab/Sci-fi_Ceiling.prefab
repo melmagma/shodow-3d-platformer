@@ -1,0 +1,100 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &8175056485073767970
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: 11abe5e6339644b4fa9e02313a814fb0, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 2.0695
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 11abe5e6339644b4fa9e02313a814fb0, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 2.0695
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 11abe5e6339644b4fa9e02313a814fb0, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 2.0695
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 11abe5e6339644b4fa9e02313a814fb0, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -361.67804
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 11abe5e6339644b4fa9e02313a814fb0, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 9.865498
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 11abe5e6339644b4fa9e02313a814fb0, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 50.412464
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 11abe5e6339644b4fa9e02313a814fb0, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 11abe5e6339644b4fa9e02313a814fb0, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 11abe5e6339644b4fa9e02313a814fb0, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 11abe5e6339644b4fa9e02313a814fb0, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 11abe5e6339644b4fa9e02313a814fb0, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 11abe5e6339644b4fa9e02313a814fb0, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 11abe5e6339644b4fa9e02313a814fb0, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 11abe5e6339644b4fa9e02313a814fb0, type: 3}
+      propertyPath: m_Name
+      value: Sci-fi_Ceiling
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 11abe5e6339644b4fa9e02313a814fb0, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6494219970249410015}
+  m_SourcePrefab: {fileID: 100100000, guid: 11abe5e6339644b4fa9e02313a814fb0, type: 3}
+--- !u!1 &9057525408263467891 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 11abe5e6339644b4fa9e02313a814fb0, type: 3}
+  m_PrefabInstance: {fileID: 8175056485073767970}
+  m_PrefabAsset: {fileID: 0}
+--- !u!65 &6494219970249410015
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9057525408263467891}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 5.0279827, y: 0.102382496, z: 4.9999995}
+  m_Center: {x: -2.5139914, y: 0.022658842, z: -2.4999998}

@@ -3,7 +3,12 @@ guid: 5bf80d7e61d291b499ce3fadf1daec18
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: ConcreteWallCeiling_MetalCorridorWall
+    second: {fileID: 2100000, guid: bb8a4dfcffb9e1045b2484db0ec83682, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
